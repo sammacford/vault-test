@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sam's Vault — Michael</title>
+<meta name="description" content="Sam's Vault — zero-knowledge password vault inside Michael (Sam Mac Group Office). Encryption happens on your device; the server stores ciphertext only.">
+<!-- Best-effort CSP for static hosting. Production must set real CSP headers:
+     script-src 'self' https://cdn.jsdelivr.net ; connect-src Supabase only
+     (the BIP39 wordlist is vendored then); no inline scripts, no eval.
+     The wordlist fetch below is public data from the same pinned CDN as
+     the crypto library; vendor it to tighten connect-src to Supabase only. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<style>
+:root{--navy:#0b1220;--navy2:#16233d;--gold:#c9a227;--cream:#f5f1e6;--ink:#14181f;--muted:#5b6472;--line:#d8dbe2;--err:#b3261e;--ok:#1b6b3a}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--navy);color:var(--ink)}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px 48px}
+header.top{background:var(--navy);color:var(--cream);padding:18px 14px 14px}
+header.top .brand{font-weight:800;letter-spacing:.06em;font-size:18px}
+header.top .brand span{color:var(--gold)}
+header.top .sub{font-size:13px;opacity:.85;margin-top:2px}
+header.top a{color:var(--gold);font-size:13px}
+.card{background:#fff;border-radius:14px;padding:18px;margin-top:14px;box-shadow:0 2px 14px rgba(0,0,0,.25)}
+h1{font-size:22px;margin:0 0 6px}
+h2{font-size:18px;margin:18px 0 8px}
+h3{font-size:15px;margin:16px 0 6px}
+p{line-height:1.5;margin:8px 0}
+.muted{color:var(--muted);font-size:13px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+input[type=text],input[type=password],input[type=url],textarea,select{width:100%;font-size:17px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:74px;resize:vertical}
+button{font-size:16px;padding:12px 16px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button.primary{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:700}
+button.gold{background:var(--gold);color:#111;border-color:var(--gold);font-weight:700}
+button.danger{color:var(--err);border-color:#e3b3b0}
+button.link{background:none;border:none;color:#1a5fb4;padding:6px 0;text-decoration:underline;font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row button{flex:1 1 auto}
+.msg{font-size:14px;margin-top:10px;min-height:1.2em}
+.msg.err{color:var(--err)}
+.hidden{display:none!important}
+.rw{display:inline-block;background:#f1ede0;border:1px solid #e2dcc6;border-radius:8px;padding:7px 10px;margin:4px 4px 0 0;font-size:16px}
+.rw b{color:var(--muted);font-weight:600;margin-right:4px}
+.words{margin:10px 0}
+.item{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;flex-wrap:wrap}
+.item .item-name{background:none;border:none;color:#1a5fb4;font-weight:700;font-size:16px;padding:4px 0;text-align:left;flex:1 1 100%}
+.item button{padding:8px 10px;font-size:14px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;font-size:15px;margin:10px 0}
+.kv b{color:var(--muted);font-weight:600}
+.banner{background:#fff3cd;border:1px solid #e6c87a;border-radius:10px;padding:12px;margin-top:14px;font-size:14px}
+.audit{font-size:13px;border-bottom:1px solid #eee;padding:6px 0}
+.grant{font-size:14px;border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0}
+.phrase{background:#eef2f8;border:1px solid #cfd8e6;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:12px}
+footer{color:#9aa3b2;font-size:12px;text-align:center;padding:22px 0 0}
+</style>
+<!-- Argon2id: pinned, audited hash-wasm 4.11.0, SRI pinned. If this hash is
+     wrong the script will not load (the browser enforces it) and setup
+     will fail closed with a clear error instead of a weaker KDF. -->
+<script src="https://cdn.jsdelivr.net/npm/hash-wasm@4.11.0/dist/argon2.umd.min.js" integrity="sha384-6mJke07CAj4K6ugAGS0QPHLljuO28/vFpEliPzBQS50ap5NYTFLfJcsgTZs8CvUB" crossorigin="anonymous"></script>
+<script src="crypto.js"></script>
+<script src="vault.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap" style="padding-bottom:0">
+    <div class="brand">MICHAEL <span>— SAM'S VAULT</span></div>
+    <div class="sub">Zero-knowledge password vault. Encryption happens on your device; the server stores ciphertext only.</div>
+    <div style="margin-top:6px"><a href="../index.html" id="btn-back-home">&larr; Back to Michael</a></div>
+  </div>
+</header>
+<div class="wrap">
+
+  <!-- Demo accounts: fail closed, no vault row. -->
+  <section id="gate-demo" class="card hidden">
+    <h1>Vault not available for demo accounts</h1>
+    <p>Sam's Vault is a zero-knowledge vault for Sam's own account. Demo accounts get <b>no vault row</b> — by design, and it cannot be overridden. Sign in with Sam's real account to use the vault.</p>
+    <p class="muted">There is no “support reset” and no back-door path. If you are Sam, use your real account, your master passphrase, your printed recovery key, or Cherie's delayed emergency access.</p>
+  </section>
+
+  <!-- Setup wizard -->
+  <section id="screen-setup" class="card hidden">
+    <h1>Set up Sam's Vault</h1>
+    <p class="muted">TEST BUILD — test data only. No real password goes in this vault yet.</p>
+    <div id="setup-step-pass">
+      <h2>Step 1 — Your master passphrase</h2>
+      <p>Your master passphrase unlocks everything. It is a passphrase of <b>at least 4 random words (20+ characters)</b>, never reused anywhere else. There is <b>no forgot-password button, ever</b> — if you forget it, only your printed recovery key or Cherie's delayed access can bring the vault back.</p>
+      <label for="setup-pass">Master passphrase</label>
+      <input id="setup-pass" type="password" autocomplete="new-password" placeholder="e.g. correct horse battery staple … (your own 4+ random words)">
+      <div id="setup-strength" class="muted"></div>
+      <label for="setup-pass2">Repeat the passphrase</label>
+      <input id="setup-pass2" type="password" autocomplete="new-password">
+      <div class="row" style="margin-top:14px"><button id="btn-create-pass" class="primary">Create my vault key</button></div>
+      <p id="setup-msg" class="msg"></p>
+    </div>
+    <div id="setup-step-recovery" class="hidden">
+      <h2>Step 2 — Print your recovery key</h2>
+      <p><b>Recovery ships in version 1.</b> This is your 24-word printed recovery key. <b>Print it on paper and put it in a safe</b> (or seal it with Cherie). Never email it, never photograph it into a cloud album, never store it on this phone. If you forget your passphrase, this key is the only way back — and using it burns the old key and issues a new one.</p>
+      <div id="rec-words" class="words"></div>
+      <p class="muted">The vault accepts no real password until you prove you have this key.</p>
+      <h3>Prove it — type back 3 words</h3>
+      <div id="gate-words"></div>
+      <div class="row" style="margin-top:14px"><button id="btn-verify-words" class="primary">I have printed it — verify my 3 words</button></div>
+      <p id="setup-rec-msg" class="msg"></p>
+    </div>
+    <div id="setup-step-grant" class="hidden">
+      <h2>Step 3 — Cherie's emergency access</h2>
+      <p>Cherie gets <b>view-only</b> delayed access: if you are ever unavailable, she can request access, you are notified by email and in the app, and she can only read the vault after a <b>7-day (168-hour) wait</b> — and you can reject the request at any time during the wait. She can view and copy, never change. After any use, the vault key rotates.</p>
+      <p class="muted">This is a standing, time-delayed, notified back door. The mitigations are the 7-day wait, multi-channel notice, your reject power, view-only access, rotation after use, and the audit log.</p>
+      <p id="grant-status" class="muted">No grant yet.</p>
+      <div class="row"><button id="btn-create-grant" class="primary">Create Cherie's grant (TEST)</button>
+      <button id="btn-grant-accept" class="hidden">Cherie accepts (TEST)</button></div>
+      <p id="setup-grant-msg" class="msg"></p>
+      <div class="row"><button id="btn-finish-setup" class="gold hidden">Finish setup — open my vault</button></div>
+    </div>
+  </section>
+
+  <!-- Lock screen -->
+  <section id="screen-lock" class="card hidden">
+    <h1>Sam's Vault is locked</h1>
+    <p class="muted">Unlock on this device. Your passphrase never leaves this device.</p>
+    <label for="lock-pass">Master passphrase</label>
+    <input id="lock-pass" type="password" autocomplete="current-password" placeholder="Your master passphrase" style="font-size:19px">
+    <div class="row" style="margin-top:14px"><button id="btn-unlock" class="primary">Unlock</button></div>
+    <div class="row" style="margin-top:8px"><button id="btn-prf">Unlock with fingerprint / face</button></div>
+    <p id="lock-msg" class="msg"></p>
+    <p id="kdf-time" class="muted"></p>
+    <p><button id="btn-recover" class="link">I forgot my passphrase — recover with my printed recovery key</button></p>
+    <div class="phrase">Genuine-vault check: you are on the real Sam's Vault inside Michael. It <b>never</b> asks for your passphrase by email, chat, or phone, and there is no “forgot password” link. If anyone asks, it is not us.</div>
+  </section>
+
+  <!-- Unlocked vault -->
+  <section id="screen-vault" class="card hidden">
+    <div id="grant-banner" class="banner hidden"></div>
+    <div class="row" style="margin-top:4px"><button id="btn-reject-grant" class="danger hidden">Reject Cherie's request</button></div>
+    <h1>Your vault</h1>
+    <p class="muted">TEST DATA ONLY. The vault locks after 5 minutes idle, when the tab closes, or when the screen locks. Copied passwords clear from the clipboard after 30 seconds.</p>
+    <label for="item-search">Search (on this device, after unlock)</label>
+    <input id="item-search" type="text" placeholder="Search name, username, URL, notes…" autocomplete="off">
+    <div class="row" style="margin-top:12px">
+      <button id="btn-add-item" class="primary">+ Add item</button>
+      <button id="btn-settings">Settings</button>
+      <button id="btn-lock">Lock</button>
+    </div>
+    <p id="item-msg" class="msg"></p>
+    <div id="item-list"></div>
+    <div id="item-form" class="hidden" style="border-top:1px solid var(--line);margin-top:14px;padding-top:8px">
+      <h2 id="item-form-title">Add item (TEST DATA ONLY)</h2>
+      <label for="item-name">Name</label><input id="item-name" type="text" autocomplete="off" placeholder="e.g. TEST — Fake Bank">
+      <label for="item-user">Username</label><input id="item-user" type="text" autocomplete="off" placeholder="e.g. test-user@example.invalid">
+      <label for="item-pass">Password</label>
+      <div class="row"><input id="item-pass" type="text" autocomplete="off" style="flex:1"><button id="btn-gen-pass">Generate</button></div>
+      <label for="item-url">URL</label><input id="item-url" type="url" autocomplete="off" placeholder="https://example.invalid">
+      <label for="item-totp">TOTP secret (stored inside the encrypted blob)</label><input id="item-totp" type="text" autocomplete="off" placeholder="Optional — paste a TOTP secret">
+      <label for="item-notes">Notes</label><textarea id="item-notes" placeholder="Optional notes"></textarea>
+      <div class="row" style="margin-top:12px"><button id="btn-save-item" class="primary">Save (encrypted)</button><button id="btn-cancel-item">Cancel</button></div>
+    </div>
+    <div id="item-detail" class="hidden" style="border-top:1px solid var(--line);margin-top:14px;padding-top:8px">
+      <h2 id="detail-name"></h2>
+      <div class="kv">
+        <b>Username</b><span id="detail-user"></span>
+        <b>URL</b><span id="detail-url"></span>
+        <b>Notes</b><span id="detail-notes"></span>
+        <b>TOTP</b><span id="detail-totp"></span>
+      </div>
+      <label>Password</label>
+      <div class="row" id="detail-pass-wrap" data-shown="0"><input id="detail-pass" type="password" readonly style="flex:1"><button id="btn-detail-show">Show</button><button id="btn-copy-pass">Copy</button></div>
+      <p id="detail-msg" class="msg"></p>
+      <div class="row"><button id="btn-detail-edit">Edit</button><button id="btn-detail-del" class="danger">Delete</button><button id="btn-detail-close">Close</button></div>
+    </div>
+  </section>
+
+  <!-- Settings -->
+  <section id="screen-settings" class="card hidden">
+    <h1>Vault settings</h1>
+    <div class="row"><button id="btn-back-vault">&larr; Back to vault</button></div>
+    <h2>Locking</h2>
+    <p>The vault locks after <b>5 minutes idle</b> (configurable 1–15 minutes in the full app), when the tab closes, or when the screen locks. On lock, the master key, vault key and decrypted items are wiped from memory.</p>
+    <h2>Change master passphrase</h2>
+    <p class="muted">Changing it re-wraps only the protected vault key. The old passphrase stops working immediately.</p>
+    <label for="cp-old">Current passphrase</label><input id="cp-old" type="password" autocomplete="current-password">
+    <label for="cp-new">New passphrase (4+ random words, 20+ chars)</label><input id="cp-new" type="password" autocomplete="new-password">
+    <label for="cp-new2">Repeat new passphrase</label><input id="cp-new2" type="password" autocomplete="new-password">
+    <div class="row" style="margin-top:10px"><button id="btn-change-pass" class="primary">Change passphrase</button></div>
+    <p id="cp-msg" class="msg"></p>
+    <h2>Rotate vault key</h2>
+    <p class="muted">Generates a new vault key and re-wraps every item key. Offered here, and automatic after any emergency-access use.</p>
+    <div class="row"><button id="btn-rotate-vk">Rotate vault key</button></div>
+    <p id="rot-msg" class="msg"></p>
+    <h2>Fingerprint / face (WebAuthn PRF)</h2>
+    <p class="muted">Biometric unlock is a convenience on top of the passphrase. Set it up only after a passphrase unlock. It must be verified on Sam's actual phone (Galaxy S25 Ultra, Chrome/Android) before it is promised. If the passkey is deleted or the phone is replaced, the passphrase or recovery key is the only way back.</p>
+    <div class="row"><button id="btn-setup-prf">Set up fingerprint / face</button></div>
+    <p id="prf-msg" class="msg"></p>
+    <h2>Emergency access — Cherie (view-only, 168-hour wait)</h2>
+    <div id="grant-list"></div>
+    <div class="row">
+      <button id="btn-cherie-request">Cherie requests access (TEST)</button>
+      <button id="btn-approve-grant">Approve now</button>
+      <button id="btn-revoke-grant" class="danger">Revoke grant</button>
+    </div>
+    <p id="emg-msg" class="msg"></p>
+    <h2>Audit log (metadata only)</h2>
+    <p class="muted">The log never holds item names, usernames, URLs, or any decrypted value.</p>
+    <div id="audit-list"></div>
+  </section>
+
+  <!-- Recovery -->
+  <section id="screen-recover" class="card hidden">
+    <h1>Recover with your printed recovery key</h1>
+    <p>Enter all <b>24 words</b> of your printed recovery key, in order, separated by spaces. This unwraps the vault key, then you set a new passphrase. <b>The old recovery key is burned and a new one is issued</b> — print the new one.</p>
+    <label for="rec-key-input">24-word recovery key</label>
+    <textarea id="rec-key-input" placeholder="word word word … (24 words)" autocapitalize="off" spellcheck="false"></textarea>
+    <div class="row" style="margin-top:12px"><button id="btn-do-recover" class="primary">Recover my vault</button><button id="btn-recover-cancel">Cancel</button></div>
+    <p id="recover-msg" class="msg"></p>
+    <div id="recover-newpass" class="hidden">
+      <h2>Your NEW recovery key — print it now</h2>
+      <div id="rec-words2" class="words"></div>
+      <label for="rec-new-pass">New master passphrase (4+ random words, 20+ chars)</label><input id="rec-new-pass" type="password" autocomplete="new-password">
+      <label for="rec-new-pass2">Repeat new passphrase</label><input id="rec-new-pass2" type="password" autocomplete="new-password">
+      <div class="row" style="margin-top:10px"><button id="btn-recover-set-pass" class="primary">Set new passphrase</button></div>
+    </div>
+  </section>
+
+  <footer>Sam's Vault — zero-knowledge. No forgot-password button, ever. No support reset. TEST BUILD — test data only.</footer>
+</div>
+</body>
+</html>
