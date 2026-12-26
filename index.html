@@ -1,227 +1,257 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sam's Vault — Michael</title>
-<meta name="description" content="Sam's Vault — zero-knowledge password vault inside Michael (Sam Mac Group Office). Encryption happens on your device; the server stores ciphertext only.">
-<!-- Best-effort CSP for static hosting. Production must set real CSP headers:
-     script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net ; connect-src Supabase only
-     (the BIP39 wordlist is vendored then); no inline scripts, no eval.
-     The wordlist fetch below is public data from the same pinned CDN as
-     the crypto library; vendor it to tighten connect-src to Supabase only. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sam Mac Group Office</title>
 <style>
-:root{--navy:#0b1220;--navy2:#16233d;--gold:#c9a227;--cream:#f5f1e6;--ink:#14181f;--muted:#5b6472;--line:#d8dbe2;--err:#b3261e;--ok:#1b6b3a}
-*{box-sizing:border-box}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--navy);color:var(--ink)}
-.wrap{max-width:560px;margin:0 auto;padding:0 14px 48px}
-header.top{background:var(--navy);color:var(--cream);padding:18px 14px 14px}
-header.top .brand{font-weight:800;letter-spacing:.06em;font-size:18px}
-header.top .brand span{color:var(--gold)}
-header.top .sub{font-size:13px;opacity:.85;margin-top:2px}
-header.top a{color:var(--gold);font-size:13px}
-.card{background:#fff;border-radius:14px;padding:18px;margin-top:14px;box-shadow:0 2px 14px rgba(0,0,0,.25)}
-h1{font-size:22px;margin:0 0 6px}
-h2{font-size:18px;margin:18px 0 8px}
-h3{font-size:15px;margin:16px 0 6px}
-p{line-height:1.5;margin:8px 0}
-.muted{color:var(--muted);font-size:13px}
-label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
-input[type=text],input[type=password],input[type=url],textarea,select{width:100%;font-size:17px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
-textarea{min-height:74px;resize:vertical}
-button{font-size:16px;padding:12px 16px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
-button.primary{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:700}
-button.gold{background:var(--gold);color:#111;border-color:var(--gold);font-weight:700}
-button.danger{color:var(--err);border-color:#e3b3b0}
-button.link{background:none;border:none;color:#1a5fb4;padding:6px 0;text-decoration:underline;font-size:15px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.row button{flex:1 1 auto}
-.msg{font-size:14px;margin-top:10px;min-height:1.2em}
-.msg.err{color:var(--err)}
-.hidden{display:none!important}
-.rw{display:inline-block;background:#f1ede0;border:1px solid #e2dcc6;border-radius:8px;padding:7px 10px;margin:4px 4px 0 0;font-size:16px}
-.rw b{color:var(--muted);font-weight:600;margin-right:4px}
-.words{margin:10px 0}
-.item{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;flex-wrap:wrap}
-.item .item-name{background:none;border:none;color:#1a5fb4;font-weight:700;font-size:16px;padding:4px 0;text-align:left;flex:1 1 100%}
-.item button{padding:8px 10px;font-size:14px}
-.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;font-size:15px;margin:10px 0}
-.kv b{color:var(--muted);font-weight:600}
-.banner{background:#fff3cd;border:1px solid #e6c87a;border-radius:10px;padding:12px;margin-top:14px;font-size:14px}
-.audit{font-size:13px;border-bottom:1px solid #eee;padding:6px 0}
-.grant{font-size:14px;border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0}
-.phrase{background:#eef2f8;border:1px solid #cfd8e6;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:12px}
-footer{color:#9aa3b2;font-size:12px;text-align:center;padding:22px 0 0}
-</style>
-<!-- Argon2id: pinned, audited hash-wasm 4.11.0, SRI pinned. If this hash is
-     wrong the script will not load (the browser enforces it) and setup
-     will fail closed with a clear error instead of a weaker KDF. -->
-<script src="https://cdn.jsdelivr.net/npm/hash-wasm@4.11.0/dist/argon2.umd.min.js" integrity="sha384-6mJke07CAj4K6ugAGS0QPHLljuO28/vFpEliPzBQS50ap5NYTFLfJCsgTZs8CvUB" crossorigin="anonymous"></script>
-<script src="crypto.js"></script>
-<script src="vault.js"></script>
-</head>
+*{box-sizing:border-box;min-width:0}body{margin:0;background:#f4f5f7;color:#132840;font:15px/1.5 system-ui,-apple-system,sans-serif;--ink:#0c2038;--gold:#e4b862;--line:#dee4eb;--dim:#53667a}button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #cd952f;outline-offset:3px}h1,h2,h3,p{margin:0}h1,h2,h3,.brand{font-family:Georgia,serif;font-weight:400;line-height:1.14;letter-spacing:-.028em}h1{font-size:clamp(31px,5vw,44px)}h2{font-size:27px}h3{font-size:21px}header{background:var(--ink);color:white}.bar,.between{display:flex;align-items:center;justify-content:space-between;gap:10px}.bar{max-width:1150px;margin:auto;padding:16px 5%}.brand{display:flex;align-items:center;gap:11px;font-size:clamp(18px,4.8vw,25px);white-space:nowrap}.mark{height:34px;width:30px;color:var(--gold)}.exit{font-size:13px;color:white;min-height:40px;white-space:nowrap}.exit:hover{text-decoration:underline}main{width:min(92%,920px);margin:28px auto 64px}.eyebrow,.demo,.tag{font:bold 11px/1.5 system-ui;letter-spacing:.12em;text-transform:uppercase}.eyebrow{color:#81601e}.demo{padding:8px 5%;text-align:center;background:#fbefd6;color:#74500d}.tag{font-size:10px;color:var(--dim)}.sub,small{color:var(--dim)}.panel,.company,.metric,.gate{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 8px #152a4010}.gate{max-width:900px;overflow:hidden;margin:4vh auto;display:grid}.scene{background:linear-gradient(156deg,#183958,#0c2038 85%);color:white;position:relative;min-height:110px;overflow:hidden}.scene svg{position:absolute;bottom:0;right:0;width:65%;max-height:114px}.scene strong{position:absolute;left:23px;top:25px;font:24px Georgia;max-width:135px}.scene small{display:none}.login{padding:clamp(21px,5vw,46px)}.login h1{font-size:33px;margin:6px 0 22px}label{display:block;font-weight:600;font-size:14px;margin:13px 0 6px}input{width:100%;border:1px solid #bdc9d6;background:#fcfdff;padding:12px;border-radius:8px;font-size:16px}.primary{width:100%;background:var(--ink);color:white;border-radius:9px;height:49px;font-weight:600;margin-top:18px}.primary:hover{background:#20466a}.primary span{margin-left:10px;color:var(--gold)}#err:not(:empty){margin-top:10px;font-size:14px;color:#a02e26}.demoCard{border-top:1px solid var(--line);margin-top:24px;padding-top:18px}.account{margin-top:9px;width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;background:#f4f6f9;border-radius:9px;padding:10px 12px;font-size:13px;overflow-wrap:anywhere}.account:hover{background:#ebeff4}.account b{display:block;font-size:14px}.account i{font-style:normal;font-size:18px;flex:none}.demoCard p{margin:10px 0 0;font-size:13px}.intro h1{margin:7px 0}.intro p{font-size:16px;max-width:690px}.heading{margin:29px 0 13px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}.heading h2{font-size:24px}.strip,.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.strip{background:var(--ink);color:white;padding:10px;border-radius:15px;gap:0}.strip div{padding:14px 12px}.strip b,.metric b{display:block;font:normal 30px/1.2 Georgia;font-variant-numeric:tabular-nums}.strip b{color:#f3cd82}.strip span{font-size:13px;color:#e1e7ef}.company{display:grid;grid-template-columns:42px 1fr 16px;width:100%;padding:17px 14px;text-align:left;align-items:center;gap:12px;margin:11px 0;transition:border-color .15s,box-shadow .15s}.company:hover{border-color:#bc944d;box-shadow:0 4px 14px #14284212}.symbol{width:42px;height:42px;display:grid;place-items:center;color:#294761;background:#edf1f6;border-radius:12px}.symbol svg{width:25px;height:25px}.company strong{font-size:18px;display:block;line-height:1.28;letter-spacing:-.025em}.company .sub{font-size:13px;display:block;margin-top:4px}.arrow{font-size:26px;font-weight:300}.data{grid-column:1/-1;border-top:1px solid var(--line);padding-top:11px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;font-size:14px}.data b{display:block}.data .tag{font-size:9px}.status{font-size:12px;font-weight:600;border-radius:30px;background:#e8eef4;padding:5px 10px;white-space:nowrap}.status:before{content:'';display:inline-block;width:6px;height:6px;margin-right:6px;vertical-align:2px;background:#395675;border-radius:50%}.waiting{background:#fcf0d7;color:#735112}.waiting:before{background:#be8a28}.back{display:inline-block;color:#405a75;font-weight:600;margin-bottom:22px;text-decoration:none;font-size:14px}.back:hover{text-decoration:underline}.profile p{max-width:740px;margin:10px 0}.profile a{color:inherit}.panel{padding:20px;margin:12px 0}.recap{border-left:4px solid var(--gold);line-height:1.65}.metric{padding:15px}.metric b{margin:4px 0;font-size:clamp(23px,5vw,32px)}.metric .sub{font-size:14px}.metric small{display:block;margin-top:6px;font-size:12px}.dates{font-size:14px;margin:21px 0 9px;font-weight:650}.goal{height:5px;border-radius:4px;background:#e4e9ef;overflow:hidden;margin-top:13px}.goal i{height:100%;display:block;background:#c69c4a}.money{display:flex;flex-wrap:wrap;gap:15px}.money div{flex:1 1 76px}.money b{font-size:21px;display:block}.money small{display:block}.fine{font-size:13px;color:var(--dim);margin-top:11px}.plan{list-style:none;padding:0;counter-reset:item;margin:17px 0 0}.plan li{counter-increment:item;display:flex;align-items:baseline;padding:13px 0;border-top:1px solid var(--line);gap:13px}.plan li:before{content:counter(item,decimal-leading-zero);color:#906822;font:18px Georgia}.wide{grid-column:1/-1}
+@media(min-width:680px){.bar{padding:17px 4%}.strip,.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.strip div+div{border-left:1px solid #ffffff26}.company{grid-template-columns:44px minmax(0,1fr) 295px 15px;padding:19px 21px;gap:17px}.arrow{grid-column:4;grid-row:1}.data{grid-column:3;grid-row:1;border:0;padding:0}.tiles.two{grid-template-columns:1fr 1fr}.panel{padding:25px}.money b{font-size:27px}main{margin-top:38px}.gate{grid-template-columns:43% 57%}.scene svg{max-height:none;width:100%}.scene strong{left:11%;top:11%;font-size:39px;max-width:80%}.scene small{display:block;position:absolute;left:11%;top:29%;color:#ecd098;text-transform:uppercase;letter-spacing:.17em;font-weight:600;font-size:11px}}
+.red{background:#ffebea;color:#942e32}.amber{background:#fff0cc;color:#805000}.green{background:#def4e8;color:#105b41}.status:before{background:currentColor}
+.issue{width:100%;display:flex;gap:9px;align-items:center;text-align:left;min-height:49px;border-bottom:1px solid var(--line);font-size:14px}.issue span:first-child{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.issue:hover,.jump:hover{background:#edf2f7}.issue .status{font-size:11px;padding:4px 7px}.queue{padding:3px 12px}.queue button:last-child{border:0}.jump{color:#24486a;font-size:14px;text-decoration:underline;min-height:44px}.tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0}select,textarea{font:inherit;font-size:16px;background:white;border:1px solid #bac6d3;border-radius:9px;color:inherit;padding:10px}textarea{width:100%;min-height:100px;resize:vertical}.box h3{font-size:21px;margin-bottom:12px}.box p{white-space:pre-wrap}.box{padding:17px}.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:0 20px}.fact{padding:13px 0;border-top:1px solid var(--line);margin-top:8px}.fact b{display:block;font:23px Georgia;color:var(--ink)}.fact small{display:block;margin-top:4px;font-size:14px}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:10px}.fields label{display:flex;flex-direction:column;justify-content:space-between}label{font-size:14px}.check{display:flex;gap:10px;align-items:center;margin:15px 0}.check input{width:21px;height:21px;accent-color:var(--ink)}details summary{cursor:pointer;font-weight:600;padding:12px 0}.notice{padding:12px;border-left:4px solid var(--gold);background:white;margin:12px 0}.metric b,.strip b{font-size:clamp(21px,5vw,29px)}main{overflow-wrap:anywhere}.profile h1{overflow-wrap:anywhere}.data .status{margin-left:auto}.fine{line-height:1.5}.box .tag{float:right}#problem{color:#922d30}.back{margin-bottom:0}.filing textarea{margin:6px 0 12px}
+.audioFoot{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}.audioFoot small:empty{display:none}.audioFoot small{flex:1 1 140px}.listen{background:var(--ink);color:#ffda8b;font-size:14px;font-weight:650;border-radius:24px;min-height:44px;padding:10px 19px;min-width:100px}.listen[aria-pressed=true]{background:var(--gold);color:var(--ink)}.listen:hover{box-shadow:0 0 0 2px var(--gold)}
+.boss{display:flex;align-items:center;justify-content:space-between;width:100%;padding:18px 16px;background:var(--ink);color:white;border-radius:14px;margin-bottom:24px;gap:12px}.boss strong{font: bold 19px Georgia;letter-spacing:.07em;color:var(--gold)}.boss span{font-size:13px}.advisor p{margin-top:8px}.advisor h3{font-size:20px}.advisor .strip{margin-top:12px;grid-template-columns:repeat(2,1fr)}.advisor .strip div{padding:10px 4px}.advisor .strip b{font-size:22px}.advisor .strip span{font-size:12px}.advisor .readLink{text-align:left;min-height:44px;display:block;width:100%;text-decoration:underline;text-decoration-color:#d8ad53;text-underline-offset:4px}.adLine,.adviceLine{padding:10px 16px;font-size:14px}.advisor .audioFoot{margin-top:9px;padding-top:8px}.orgJump,.adJump{font-weight:600;min-height:44px}.spot{border-top:4px solid var(--gold)}.orgCard details{border-top:1px solid var(--line);margin-top:10px}</style></head>
 <body>
-<header class="top">
-  <div class="wrap" style="padding-bottom:0">
-    <div class="brand">MICHAEL <span>— SAM'S VAULT</span></div>
-    <div class="sub">Zero-knowledge password vault. Encryption happens on your device; the server stores ciphertext only.</div>
-    <div style="margin-top:6px"><a href="../index.html" id="btn-back-home">&larr; Back to Michael</a></div>
-  </div>
-</header>
-<div class="wrap">
+<header><div class="bar"><div class="brand"><svg class="mark" viewBox="0 0 32 36" aria-hidden="true" fill="currentColor"><path d="M1 33V14l7-4v19l4-2V7l7-4v21l4-2V11l7-4v19l-13 7z"/></svg>Sam Mac Group Office</div><button type="button" class="exit" hidden>Sign out</button></div></header>
+<div class="demo" hidden>DEMO • EXAMPLE</div>
+<main></main>
+<template id="gate"><div class="gate">
+<div class="scene" aria-hidden="true"><strong>Group Office</strong><small>Houston, Texas</small>
+<svg viewBox="0 0 360 340" fill="none"><circle cx="242" cy="134" r="81" fill="#e4b862"/>
+<path d="M0 254V147h48v35h34v-70l31-17v103h35v-42h24v-24h25v75h80v-66h54v63h29v136H0Z" fill="#38516a"/>
+<path d="M0 260V205h57v-42h49v41h14V68l38-23 26 16v148h31V97l15-15 24 18v91h32v-19h23v64h51v104H0Z" fill="#10283e"/>
+<g stroke="#88a3b8" opacity=".7"><path d="M120 210V68l38-23 26 16v147M158 45v167m-28-146v146m10-154v154m10-160v160M215 203V97l15-15 24 18v93M230 82v114m-7-104v111m18-109v96M57 208v-45h49v41"/><path stroke-dasharray="4 7" stroke-width="8" d="M68 171v39m14-39v39m13-39v39M286 178h20"/></g>
+<path d="M0 238h39v-26h44v-24h12v50h92v-53h46v39h34v-62l53-13v90h40v101H0Z" fill="#0b1d32"/>
+<path d="M267 231v-69l53-13v90m-42-78v70m11-73v75m11-77v74m10-78v79M0 268q60-37 126 0t133 0 101-7" stroke="#b09c72"/><path d="M0 289q60-37 126 0t133 0 101-7M0 311q60-37 126 0t133 0 101-7" stroke="#41576d"/></svg></div>
+<div class="login"><div class="eyebrow">Private workspace</div><h1>Sign in</h1>
+<label for="email">Email</label><input type="email" required id="email" autocomplete="username" autocapitalize="none">
+<label for="pw">Password</label><input type="password" required id="pw" autocomplete="current-password">
+<div id="err" role="alert"></div>
+<button class="primary" type="button" id="enter">Sign in <span aria-hidden="true">→</span></button>
+<div class="demoCard"><div class="between"><b>Demo accounts</b><small>Tap to fill</small></div>
+<button type="button" class="account"><span><b>Sam · Owner · All 45</b>sam@samacgroup.com</span><i aria-hidden="true">↗</i></button>
+<button type="button" class="account"><span><b>Champions · Staff · 1 company</b>champions@example.com</span><i aria-hidden="true">↗</i></button>
+<button type="button" class="account"><span><b>Cruises · Staff · 2 companies</b>cruises@example.com</span><i aria-hidden="true">↗</i></button><p>All accounts use <b>demo1234</b></p><p class="sub">Preview only. Use demo credentials only.</p></div></div></div></template>
+<script>
+(()=>{
+'use strict'
+const $=s=>document.querySelector(s),main=$('main'),exit=$('.exit'),date='Thursday, December 24, 2026'
+const companies=[{"name": "A Friend Anytime", "ceo": "Grace", "desc": "Companionship", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["conversation requests", "conversations started", "Ask new members what would make their next conversation easier."], "promo": ["a conversation starter for a quiet evening", 16]}, {"name": "AnswerGate", "ceo": "Quinn", "desc": "Answering service", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["incoming calls", "calls answered", "Check the greeting against the questions callers ask most."], "promo": ["a guide to handling missed calls", 41]}, {"name": "Baby Deals and Gear", "ceo": "Mia", "desc": "Baby gear and deals", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["baby gear listings", "prices checked", "Verify the age guidance on the featured gear."], "promo": ["a baby gear packing list", 35]}, {"name": "Bill Plan", "ceo": "Walter", "desc": "Bill planning", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["bill plans", "plans reviewed", "Make the next due date easier to spot."], "promo": ["a bill due-date checklist", 26]}, {"name": "Champions Home Care", "ceo": "James", "desc": "Houston home care", "icon": "M12 21C7 17 3 14 3 9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 5-4 8-9 12ZM8 12h2l2-3 2 5 1-2h2", "details": "", "work": ["clients", "visits", "Care"], "promo": ["a guide to choosing home care in Houston", 20]}, {"name": "Cherie Makeup", "ceo": "Bella", "desc": "Makeup", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["makeup inquiries", "appointments booked", "Offer available appointment times in the first reply."], "promo": ["a short makeup demonstration", 18]}, {"name": "Cherie's Cherry Picks", "ceo": "Ruby", "desc": "Cherie's selections", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["product picks", "picks reviewed", "Explain why each selected item made the list."], "promo": ["a side-by-side comparison of two picks", 38]}, {"name": "Cherie's Luxury Closet", "ceo": "Simone", "desc": "Luxury fashion", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["fashion inquiries", "items reserved", "Add sizing notes to the most requested pieces."], "promo": ["a guide to styling one luxury piece", 16]}, {"name": "Field-Service Platform", "ceo": "Blake", "desc": "Tools for field service", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["service requests", "jobs assigned", "Group nearby jobs before dispatch."], "promo": ["a sample service dispatch checklist", 44]}, {"name": "Ford's Fine Fragrances", "ceo": "Flora", "desc": "Fine fragrances", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["fragrance inquiries", "samples requested", "Add scent notes to the most requested fragrances."], "promo": ["a guide to choosing fragrance notes", 6]}, {"name": "Ford's Fine Furniture", "ceo": "Henry", "desc": "Fine furniture", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["furniture inquiries", "quotes sent", "Add dimensions to the listings that prompted questions."], "promo": ["a room measuring guide", 30]}, {"name": "Ford's Fine Watches", "ceo": "Victor", "desc": "Fine watches", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["watch inquiries", "orders placed", "Clarify band sizes before customers order."], "promo": ["a watch sizing guide", 39]}, {"name": "Fords Feeds", "ceo": "Ruth", "desc": "Food and meals", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["meal requests", "meals prepared", "Confirm pickup arrangements with the meal team."], "promo": ["a meal preparation checklist", 38]}, {"name": "Greg and Greg Fishing Gear", "ceo": "Hank", "desc": "Fishing gear", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["gear inquiries", "orders placed", "Group tackle by fishing conditions."], "promo": ["a beginner’s tackle box checklist", 33]}, {"name": "Houston Cigar Crew", "ceo": "Duke", "desc": "Houston cigar group", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["group messages", "replies sent", "Collect the group’s most frequent questions in one update."], "promo": ["a Houston cigar meetup etiquette guide", 40]}, {"name": "Jewelry Picks", "ceo": "Opal", "desc": "Jewelry selections", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["jewelry selections", "pieces reviewed", "Add measurements to the featured pieces."], "promo": ["a guide to pairing jewelry with an outfit", 8]}, {"name": "Lucky Cats Houston", "ceo": "Luna", "desc": "Cat care in Houston", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["cat care requests", "visits booked", "Confirm feeding instructions before each visit."], "promo": ["a checklist for a cat sitter’s first visit", 18]}, {"name": "Lucky Dogs Houston", "ceo": "Max", "desc": "Dog care in Houston", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["dog care requests", "visits booked", "Confirm walking preferences with each owner."], "promo": ["a dog walking preparation guide", 17]}, {"name": "Office Outfits", "ceo": "Claire", "desc": "Office clothing", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["outfit inquiries", "orders placed", "Add fit guidance to the most viewed outfits."], "promo": ["a week of office looks", 39]}, {"name": "Sam and Cherie — Family and Friends", "ceo": "Cherie", "desc": "Family and friends", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["family messages", "replies sent", "Check which updates the family wants to share."], "promo": ["a family reunion planning checklist", 26]}, {"name": "Sam Mac Appliances", "ceo": "Cole", "desc": "Appliances", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["appliance inquiries", "quotes sent", "Add installation dimensions to the product notes."], "promo": ["a kitchen appliance measurement guide", 11]}, {"name": "Sam Mac Auto Deals", "ceo": "Ryder", "desc": "Vehicle deals", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["vehicle offers", "offers checked", "Confirm dealer availability before highlighting offers."], "promo": ["a used-car inspection checklist", 32]}, {"name": "Sam Mac Bible", "ceo": "David", "desc": "Bible readings", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["reading selections", "readings prepared", "Check each passage reference before sharing."], "promo": ["a weekly reading prompt", 31]}, {"name": "Sam Mac Black History", "ceo": "Marcus", "desc": "Black history", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["history topics", "sources reviewed", "Verify the dates in the next history feature."], "promo": ["a sourced Black history reading list", 31]}, {"name": "Sam Mac Cruises", "ceo": "Nolan", "desc": "Cruise holidays", "icon": "M3 15l9-4 9 4-3 5H6zM7 13V7h10v6M10 7V4h4v3M3 22h18", "details": "", "work": ["cruise inquiries", "bookings", "Confirm preferred travel dates before preparing options."], "promo": ["a first-cruise packing checklist", 35]}, {"name": "Sam Mac Daily Planner", "ceo": "June", "desc": "Daily planning", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["planning requests", "plans completed", "Move the most urgent task to the top of each plan."], "promo": ["a printable daily planning page", 4]}, {"name": "Sam Mac Games", "ceo": "Jasper", "desc": "Games", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["game sessions", "sessions completed", "Review where players leave the opening round."], "promo": ["a family game night challenge", 20]}, {"name": "Sam Mac Generator Deals", "ceo": "Emmett", "desc": "Generator deals", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["generator offers", "prices checked", "Compare output capacity alongside each price."], "promo": ["a generator comparison worksheet", 34]}, {"name": "Sam Mac Health and Fitness", "ceo": "Brock", "desc": "Health and fitness", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["fitness inquiries", "sessions booked", "Ask which session times work best."], "promo": ["a weekly activity tracker", 26]}, {"name": "Sam Mac Mattress Deals", "ceo": "Duncan", "desc": "Mattress deals", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["mattress offers", "prices checked", "Show size and firmness alongside each offer."], "promo": ["a mattress size comparison", 11]}, {"name": "Sam Mac Reads", "ceo": "Penny", "desc": "Reading", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["book selections", "reviews completed", "Add a short reading recommendation to each review."], "promo": ["a book club discussion question", 24]}, {"name": "Sam Mac Savings", "ceo": "Goldie", "desc": "Savings", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["savings offers", "offers verified", "Check expiration dates before featuring savings."], "promo": ["a weekly savings challenge", 4]}, {"name": "Sam Mac Sports Apparel", "ceo": "Tucker", "desc": "Sports clothing", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["apparel inquiries", "orders placed", "Check size availability for popular styles."], "promo": ["a sportswear fit guide", 43]}, {"name": "Sam Mac Tool and Home Deals", "ceo": "Forrest", "desc": "Tool and home deals", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["home and tool offers", "offers verified", "Confirm which accessories come with each tool."], "promo": ["a starter tool checklist", 21]}, {"name": "Sam Mac Travel Deals", "ceo": "Skye", "desc": "Travel deals", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["travel inquiries", "quotes sent", "Verify travel dates before sending each quote."], "promo": ["a flexible-date trip comparison", 25]}, {"name": "Sam Mac TV and Electronics", "ceo": "Vince", "desc": "TVs and electronics", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["electronics offers", "offers verified", "Check model numbers against the advertised specifications."], "promo": ["a TV screen size guide", 11]}, {"name": "Sam Mac Web Design", "ceo": "Felix", "desc": "Websites for small businesses", "icon": "M3 5h18v14H3zM3 9h18m-9 3-3 2 3 2m6-4 3 2-3 2", "details": "Free build, $48 to start, $28/month.", "work": ["website proposals", "sites in review", "Ask the client for feedback on the site under review."], "promo": ["a mobile website before-and-after example", 44]}, {"name": "Sam Mac's Pantry Picks", "ceo": "Paula", "desc": "Pantry selections", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["pantry picks", "items reviewed", "Compare unit sizes before recommending pantry items."], "promo": ["a pantry shopping checklist", 32]}, {"name": "Sam Mac's Suits and Shoes", "ceo": "Sterling", "desc": "Suits and shoes", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["outfit inquiries", "orders placed", "Confirm suit measurements and shoe sizes."], "promo": ["a suit and shoe pairing guide", 19]}, {"name": "SamMacEnt.com", "ceo": "Marlon", "desc": "Entertainment", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["event inquiries", "proposals sent", "Confirm venue availability before quoting dates."], "promo": ["an event planning checklist", 42]}, {"name": "Samo", "ceo": "Andre", "desc": "AI receptionist for small businesses", "icon": "M4 13a8 8 0 0 1 16 0M4 13v5h4v-6H4zM20 13v5h-4v-6h4zM20 18q0 3-6 3h-2", "details": "", "work": ["incoming calls", "calls answered", "Review unanswered calls and adjust the receptionist greeting."], "promo": ["a sample receptionist greeting", 2]}, {"name": "SMECruise.com", "ceo": "Darius", "desc": "Houston Party Cruise entertainment", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["party cruise inquiries", "booking requests", "Clarify what the entertainment fee covers in the next reply."], "promo": ["a Houston Party Cruise packing guide", 25]}, {"name": "Sole Deal Safari (Sneakers)", "ceo": "Sasha", "desc": "Sneaker deals", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["sneaker offers", "offers verified", "Check shoe sizes before featuring a deal."], "promo": ["a sneaker fit comparison", 33]}, {"name": "Tendwell", "ceo": "Tessa", "desc": "CRM and automation for small businesses", "icon": "M3 8h6v7H3zM15 3h6v6h-6zM15 17h6v5h-6zM9 11h3V6h3m-3 5v8h3", "details": "Plans of $49, $99 and $199 per business.", "work": ["trial accounts", "onboarding calls", "Ask trial users which task they want to automate first."], "promo": ["a customer follow-up template", 9]}, {"name": "VeloCreator", "ceo": "Vance", "desc": "Creator projects", "icon": "M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3", "details": "", "work": ["creator proposals", "briefs approved", "Confirm the publishing date for each approved brief."], "promo": ["a sample creator brief", 37]}]
+let reading=null
+function endReading(){
+ const old=reading
+ if(!old)return
+ reading=null
+ clearTimeout(old.timer)
+ old.switchState(false)
+ try{window.speechSynthesis.cancel()}catch{}
+}
+window.addEventListener('pagehide',endReading)
+function reportAudio(saved,reads){
+ const blocks=[...main.querySelectorAll('section.box')],plan=main.querySelector('.plan').parentElement,notice=main.querySelector('.notice')
+ const daily=[reads?'Daily report.':'Daily report. Example.',...blocks.flatMap(block=>[...block.querySelectorAll('h3,p,b,small')].map(n=>n.textContent))]
+ const chief=reads?['CEO report — Penny',plan.querySelector('.plan').textContent]:[main.querySelectorAll('h2')[1].textContent,'Illustrative example profits.',...[...main.querySelectorAll('div.box .fact')].map(row=>row.querySelector('b').textContent+'. '+row.querySelector('small').textContent),...[...plan.querySelectorAll('h3,li')].map(n=>n.textContent)]
+ attach(blocks.at(-1),'daily report',daily)
+ attach(plan,'CEO report',chief)
+ if(saved)attach(notice,'filed report',[notice.textContent,...daily])
+}
+function show(html){
+ endReading()
+ $('.demo').textContent='DEMO • EXAMPLE'
+ main.innerHTML=html;exit.hidden=$('.demo').hidden=!session
+ document.title=($('h1').textContent)+' | Sam Mac Group Office';window.scrollTo(0,0)
+}
+function gate(){
+ session=null;show($('#gate').innerHTML)
+ const e=$('#email'),pw=$('#pw'),err=$('#err')
+ document.querySelectorAll('.account').forEach((x,i)=>x.onclick=()=>{e.value=users[i].email;pw.value='demo1234';err.textContent='';$('#enter').focus()})
+ $('#enter').onclick=()=>{
+ let u=users.find(a=>a.email===e.value.trim().toLowerCase())
+ if(!u||pw.value!=='demo1234'){err.textContent='Enter both fields using the email and password shown for a demo account.';return}
+ session=u;index()
+ }
+ for(let x of [e,pw])x.onkeydown=ev=>{if(ev.key==='Enter')$('#enter').click()}
+}
+let session=null,dueTime=6
+const users=[{name:'Sam',email:'sam@samacgroup.com',owner:true,ids:companies.map((_,i)=>i)},{name:'Champions team',email:'champions@example.com',ids:[4]},{name:'Cruises team',email:'cruises@example.com',ids:[24,41]}]
+const ex='<span class="tag">Example</span>',head=t=>'<div class="heading"><h2>'+t+'</h2>'+ex+'</div>',btn=(cl,t,id='')=>'<button type="button" class="'+cl+'" data-id="'+id+'">'+t+'</button>'
+const safe=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:2,minimumFractionDigits:Number.isInteger(n)?0:2}),cash=n=>'$'+fmt(n)
+const pill=c=>'<span class="status '+c.state+'">'+({green:'Report in',amber:'Needs a look',red:'Report missing'})[c.state]+'</span>'
+const careLabels=['Active clients','Caregivers on today','Hours today','Open visits','Missed clock-in','EVV error','Compliance items expiring','Applicants in pipeline','Billed · Dec 14 ($)','Paid · Dec 14 ($)','Payroll hours · Dec 21','Payroll · Dec 21 ($)','Week profit ($)','Month-to-date profit ($)']
+companies.forEach((c,i)=>{
+ c.id=i;
+ if(i===30){
+  c.reads=true;c.state='amber';c.v=[284,5007,483,6];c.labels=['Books finished','Books planned','Lessons','Books awaiting pictures'];c.text=["Batches 29 and 30 are both finished. Four more books are complete and counted: The Fox and the Stork and The Travelers and the Sea — original Æsop texts, word-for-word checked, narration and pictures passed — and faithful retellings of Five Children and It and The Railway Children, opening chapters, every page of narration passed. One catch worth naming: the shelf's source number for Five Children and It was wrong — that number pointed to a book about Leonardo Da Vinci. The real source was found and proven three ways before a single word was written. The Railway Children's number checked out the same way. Batch 31 is running now: The Wolf and the Lion, and a tale from Andrew Lang's Blue Fairy Book.", "Six books sit in production with pictures still owed, The Jungle Book among them — its writing and narration all passed; only the pictures are missing. Blocked pictures are never retried or reworded; the books carry until the picture route opens.", "Keep the two-book batches moving daily — one Æsop fable plus one longer classic per batch, every source proven three ways before writing, every word checked. Batch 31 runs today. When the picture route opens, the waiting books get their pictures first, in order."];return
+ }
+ c.care=i===4;c.state=c.care?'amber':[24,36].includes(i)?'green':'red'
+ const [a,b,idea]=c.work,n=i===24?3:i===36?2:4+i%9
+ c.labels=c.care?careLabels:[a,b,'Money in ($)','Money out ($)','Balance due ($)','Open items','Week profit ($)','Month-to-date profit ($)']
+ c.v=c.care?[6,4,26,4,1,1,2,5,1332,360,76,1996,240,860]:[n,i===24||i===36?1:n-1,45+13*i,18+7*i,0,0,65+i*11,244+i*33]
+ c.text=c.care?['The team scheduled today’s care across Houston. Hiring continues while the office works to cover the remaining visits.','Review the unpaid balances and coverage gaps. Check the visit records and upcoming document expirations.','I’ll start with the missed clock-in and coverage, then follow up with families and applicants.']:[a[0].toUpperCase()+a.slice(1)+' were logged today. The team also recorded '+b+'.',c.state==='green'?'Routine follow-up is with the team. No decision from Sam is needed.':'Check the activity figures and receipts before filing.', 'I’ll confirm the '+b+' against today’s records and follow up on any gaps.']
+})
+function ledger(c){
+ if(c.reads)return [0,c.v[3]]
+ let v=c.v
+ return c.care?[Math.round((v[8]-v[9])*100)/100,v[3]+v[4]+v[5]+v[6]]:[v[4],v[5]]
+}
+ function attach(card,label,parts){
+  const foot=document.createElement('div'),note=document.createElement('small')
+  foot.className='audioFoot'
+  note.setAttribute('role','status')
+  foot.append(note);card.append(foot)
+  const unavailable='Read-aloud is unavailable. Check your browser or device voice settings.'
+  let synth
+  try{synth=window.speechSynthesis}catch{}
+  if(!synth||typeof synth.speak!=='function'||typeof synth.cancel!=='function'||typeof window.SpeechSynthesisUtterance!=='function'){note.textContent=unavailable;return}
+  const button=document.createElement('button')
+  button.type='button';button.className='listen';foot.append(button)
+  function switchState(on){
+   button.textContent=on?'Stop ■':'Play ▶'
+   button.setAttribute('aria-label',(on?'Stop ':'Play ')+label)
+   button.setAttribute('aria-pressed',String(on))
+  }
+  switchState(false)
+  button.onclick=()=>{
+   const same=reading?.button===button
+   endReading()
+   if(same)return
+   note.textContent=''
+   const job={button,switchState}
+   reading=job;switchState(true)
+   let text=parts.map(p=>p.trim()).filter(Boolean).map(p=>/[.?!]$/.test(p)?p:p+'.').join(' ')
+   function fail(){
+    if(reading!==job)return
+    endReading();note.textContent=unavailable
+   }
+   function next(){
+    if(reading!==job)return
+    if(!text){reading=null;switchState(false);return}
+    try{
+     let cut=text.length
+     if(cut>210){cut=text.lastIndexOf('. ',209)+1;if(cut<50)cut=text.lastIndexOf(' ',209);if(cut<1)cut=210}
+     const u=new SpeechSynthesisUtterance(text.slice(0,cut))
+     text=text.slice(cut).trimStart()
+     job.current=u;u.lang='en-US'
+     job.timer=setTimeout(fail,8000)
+     u.onstart=()=>{if(reading===job&&job.current===u)clearTimeout(job.timer)}
+     u.onerror=()=>{if(job.current===u)fail()}
+     u.onend=()=>{if(reading===job&&job.current===u){clearTimeout(job.timer);next()}}
+     synth.speak(u)
+    }catch{fail()}
+   }
+   next()
+  }
+ }
+let fromMichael=false
+const month=c=>c.v.at(-1),week=c=>c.v.at(-2),filed=c=>c.state!=='red'
+function paid(c){
+ if(c.reads)return 'Not yet — Penny reported book counts without profit figures.'
+ return !filed(c)?'Not yet — no report filed.':month(c)<500?'Not yet — '+cash(month(c))+' this month is below $500.':'Start at $10 a day. The report is in and profit reached '+cash(month(c))+' this month.'
+}
+function advice(c,full=false){
+ if(c.reads)return 'Keep the '+c.v[3]+' books awaiting pictures in order.'+(full?' Keep lessons frozen. Finish the waiting pictures first when the route opens.':'')
+ const [balance,items]=ledger(c)
+ let first,second
+ if(!filed(c)){
+ first='File the report first.'
+ second='Ask '+c.ceo+' to verify the '+c.work[0]+' and reconcile receipts before relying on the draft profits.'
+ }else if(c.state==='amber'){
+ first=c.care&&balance>0?'Collect the '+cash(balance)+' due and check visit coverage.':'Review with '+c.ceo+' — '+c.text[1]
+ second=(c.care?'Check '+c.v[3]+' open visits, '+c.v[5]+' EVV errors and '+c.v[4]+' missed clock-ins. '+c.text[1]+' ':'')+'Agree on the next step with '+c.ceo+' today.'
+ }else if(month(c)>=500){
+ first='Put more behind what’s working.'
+ second='With '+cash(month(c))+' in profit this month, repeat the best source of '+c.work[0]+' and compare the results next week.'
+ }else{
+ first='Trim costs and find the next customer.'
+ second='Review expenses against '+cash(month(c))+' in monthly profit and ask for a referral today.'
+ }
+ return safe(full?first+' '+second:first.length>105?first.slice(0,102)+'…':first)
+}
+function card(title,body,cl=''){
+ return '<article class="panel advisor '+cl+'"><h3>'+title+'</h3>'+body+'</article>'
+}
+function wireAdvice(){
+ main.querySelectorAll('.advisor').forEach(el=>attach(el,el.querySelector('h3').textContent,[...el.querySelectorAll('h3,p,li,summary,.strip div')].map(n=>n.matches('.strip div')?n.innerText:n.textContent)))
+}
+function localAdvice(c){
+ const [idea,partner]=c.promo
+ return card('Michael’s advice','<p>'+advice(c,true)+'</p>')+
+ card('Michael’s advertising advice','<p><b>Zero-dollar plan</b></p><p>Post '+idea+' on your own page. Share it in a relevant group that allows it and ask readers to refer someone who could use it.'+(session.owner?' Ask '+companies[partner-1].name+' to share the post with interested readers.':'')+'</p><p><b>Paid advertising</b></p><p>'+paid(c)+'</p><small>Example rule · File the report and reach $500 in month-to-date profit before testing $10 a day.</small>')
+}
+function michael(){
+ if(!session?.owner)return
+ fromMichael=true
+ const reports=companies.filter(filed),leader=reports.filter(x=>!x.reads).sort((a,b)=>month(b)-month(a)||week(b)-week(a))[0],c=leader,v=c.v
+ const money=c.care?'Dec 14 billing week — '+cash(v[8])+' billed, '+cash(v[9])+' received, '+cash(ledger(c)[0])+' due. Dec 21 payroll week — '+cash(v[11])+' in wages.':'Today’s cash flow was '+cash(v[2])+' in and '+cash(v[3])+' out.'
+ const moves=c.care?['Follow up on the '+cash(ledger(c)[0])+' balance.','Review coverage for '+v[3]+' open visits.','Return consultation requests.']:[c.work[2],'Review the '+c.work[0]+' ('+v[0]+') and repeat the outreach that brought the best results.','Check the '+cash(v[3])+' in expenses before adding new costs.']
+ const names=rows=>rows.map(r=>r.name+' — '+r.ceo).join(' · ')||'None.'
+ const missing=companies.filter(x=>!filed(x)),late=reports.filter(x=>x.when!=null&&x.when>(dueTime+12)*3600),amber=reports.filter(x=>x.state==='amber')
+ const risk=reports.map(x=>[x,[!x.reads&&month(x)<500?'monthly profit below $500':'',x.previous>month(x)?'profit fell since the last filing':'',ledger(x)[1]?'open items':'',x.state==='amber'?'review requested':''].filter(Boolean)]).filter(x=>x[1].length).map(([x,r])=>x.name+' — '+x.ceo+' ('+r.join(', ')+')').join(' · ')
+ const row=(x,ads)=>card(btn('readLink',x.name+' ›',x.id),'<p>'+ (ads?paid(x):advice(x))+'</p>',ads?'adLine':'adviceLine')
+ const group=(label,body)=>'<details><summary>'+label+'</summary><p>'+body+'</p></details>'
+ show(btn('back','‹ Back to Sam’s home')+'<div class="eyebrow">Top CEO · '+date+'</div><h1>Michael’s office</h1>'+head('Money spotlight')+
+ card(c.name+' · '+c.ceo,'<p>'+pill(c)+'</p><div class="strip"><div><b>'+cash(month(c))+'</b><span>Month-to-date profit</span></div><div><b>'+cash(week(c))+'</b><span>Week profit</span></div></div><p>Highest month-to-date profit among filed reports. Week profit breaks a tie.</p><p><b>Why it leads</b></p><p>'+safe(c.text[0])+' '+money+' '+(c.state==='amber'?'Sam’s review is needed.':'No review requested.')+'</p><p><b>Next moves</b></p><ol>'+moves.map(m=>'<li>'+m+'</li>').join('')+'</ol>','spot')+
+ '<div class="tools">'+btn('orgJump','Organization ↓')+btn('adJump','Advertising ↓')+'</div>'+
+ head('Advice by company')+companies.map(x=>row(x,false)).join('')+
+ '<div id="org">'+head('Organization advice')+'</div>'+card('Reports due by '+dueTime+':00 PM','<p>Initial reports count as on time in this demo. New filings use Houston time.</p>'+
+ group('Filed on time',names(reports.filter(x=>!late.includes(x))))+group('Filed late',names(late))+group('Missing reports',names(missing))+group('Slipping or needs a look',risk||'None.')+group('Who needs a word from Sam','Review with '+(names(amber))+'<br>Missing — '+names(missing)),'orgCard')+
+ '<div id="ads">'+head('Advertising advice')+'</div><p>Test $10 a day only after filing and reaching $500 in monthly profit. Open a company for the free plan.</p>'+companies.map(x=>row(x,true)).join(''))
+ $('.back').onclick=index
+ $('.orgJump').onclick=()=>$('#org').scrollIntoView()
+ $('.adJump').onclick=()=>$('#ads').scrollIntoView()
+ main.querySelectorAll('.readLink').forEach(b=>b.onclick=()=>company(+b.dataset.id))
+ wireAdvice()
+}
 
-  <!-- Demo accounts: fail closed, no vault row. -->
-  <section id="gate-demo" class="card hidden">
-    <h1>Vault not available for demo accounts</h1>
-    <p>Sam's Vault is a zero-knowledge vault for Sam's own account. Demo accounts get <b>no vault row</b> — by design, and it cannot be overridden. Sign in with Sam's real account to use the vault.</p>
-    <p class="muted">There is no “support reset” and no back-door path. If you are Sam, use your real account, your master passphrase, your printed recovery key, or Cherie's delayed emergency access.</p>
-  </section>
+function index(){
+ fromMichael=false
+ if(!session)return gate()
+ const list=session.ids.map(i=>companies[i]),issues=['amber','red'].flatMap(s=>list.filter(c=>c.state===s)),missing=list.filter(c=>c.state==='red').length
+ let totals=list.filter(c=>c.state!=='red').reduce(([a,b],c)=>{let [x,y]=ledger(c);return [a+x,b+y]},[0,0])
+ let stats=[[list.length-missing,'Reports in'],[missing,'Awaiting reports'],[cash(Math.round(totals[0]*100)/100),'Total due'],[totals[1],'Open items']]
+ let summary=(missing?"We're waiting for "+missing+(missing===1?' report.':' reports.'):'All reports are in.')+' '+(issues.length>missing?(issues.length-missing)+(issues.length-missing===1?' report needs a look.':' reports need a look.'):'No filed reports need a review.')
+ show((session.owner?btn('boss','<strong>MICHAEL</strong><span>Top CEO · Open office ›</span>'):'')+`<div class="intro"><div class="eyebrow">${date}</div><h1>Good morning, ${session.name}</h1><p class="sub">${summary}</p></div><div class="tools"><b>Reports due by ${dueTime}:00 PM</b>${session.owner?'<select aria-label="Change report deadline" id="due">'+[5,6,7,8].map(h=>'<option value="'+h+'" '+(dueTime===h?'selected':'')+'>'+h+':00 PM</option>').join('')+'</select>':''}</div>`+
+ head('Today at a glance')+'<div class="strip">'+stats.map(([v,k])=>'<div><b>'+v+'</b><span>'+k+'</span></div>').join('')+'</div><p class="fine">Balances and open items include filed reports only. Demo — filings stay in this session.</p>'+
+ (session.owner?head('Things that need you')+'<div class="tools"><small>Needs a look first, then missing reports.</small>'+btn('jump','Skip to all companies')+'</div><div class="panel queue">'+(issues.map(c=>btn('issue','<span>'+c.name+'</span>'+pill(c)+' ›',c.id)).join('')||'<p>All caught up.</p>')+'</div>':'')+
+ '<div id="all">'+head('All companies')+'</div>'+list.map(c=>btn('company',`<span class="symbol"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true"><path d="${c.icon}"/></svg></span><span><strong>${c.name}</strong><span class="sub">${c.desc}</span><small>CEO: ${c.ceo}</small></span><span class="arrow">›</span><span class="data"><span>${c.reads?'<small>Current update</small>':ex}<b>${c.v[0]} ${c.labels[0].toLowerCase()}</b></span>${pill(c)}</span>`,c.id)).join(''))
+ if(session.owner){$('.boss').onclick=michael;$('#due').onchange=e=>{dueTime=+e.target.value;index()};$('.jump').onclick=()=>$('#all').scrollIntoView()}
+ main.querySelectorAll('.company,.issue').forEach(el=>el.onclick=()=>company(+el.dataset.id))
+}
+function company(i,saved=false){
+ if(!session?.ids.includes(i))return
+ const c=companies[i],v=c.v,[a,b]=c.work,[due,count]=ledger(c),[today,concern,action]=c.text.map(safe)
+ const fact=(value,line)=>'<div class="fact">'+ex+'<b>'+value+'</b><small>'+line+'</small></div>',facts=rows=>'<div class="facts">'+rows.map(r=>fact(...r)).join('')+'</div>'
+ const box=(title,body)=>'<section class="panel box"><h3>'+title+'</h3>'+body+'</section>'
+ const events=c.care?[[v[0],'This is the number of active clients.'],[v[1],'These caregivers are on today’s schedule.'],[v[2].toFixed(1)+' h','These are today’s scheduled care hours.'],[v[7],'These applicants are in the hiring pipeline.']]:[[v[0],'Today’s activity log shows '+a+'.'],[v[1],'The team counted '+b+' today.']]
+ const money=c.care?'<b>Billing week of December 14, 2026</b>'+facts([[cash(v[8]),'The office billed families this amount.'],[cash(v[9]),'Families have paid this amount.'],[cash(due),'This balance is still due.']])+'<b>Payroll week of December 21, 2026</b>'+facts([[v[10]+' h','These hours count toward payroll.'],[cash(v[11]),'This is the payroll total for the week.']]):facts([[cash(v[2]),'This amount came in today.'],[cash(v[3]),'This amount went out today.'],[cash(due),'This balance is outstanding.']])
+ const attention=c.care?[[v[3],'These open visits still need coverage.'],[v[4],'The office needs to follow up on each missed clock-in.'],[v[5],'Each EVV error needs a check against the visit record.'],[v[6],'Compliance items are nearing expiry.']]:[[count,count?'The team has items to resolve.':'No unresolved items are recorded.']]
+ const plan=c.care?['Collect the '+cash(due)+' due from families.','Arrange coverage for all '+v[3]+' open visits.','Check the EVV error count ('+v[5]+') against visit records.','Follow up on missed clock-ins ('+v[4]+') with the caregivers.','Review all '+v[7]+' applicants and schedule next steps.','Book more free in-home consultations by returning inquiries.']:[c.work[2],'Review today’s '+a+' ('+v[0]+') and flag any gaps.','Check the records for '+b+' ('+v[1]+') before the next update.','Match receipts to the '+cash(v[3])+' spent today.']
+ const counts=c.reads?'Books finished and counted: '+fmt(v[0])+' of '+fmt(v[1])+'. Remaining: '+fmt(v[1]-v[0])+". Lessons stay frozen at "+fmt(v[2])+" while books go first, per Sam's one-section-at-a-time order.":''
+ const title=t=>c.reads?'<div class="heading"><h2>'+t+'</h2><small>Current update</small></div>':head(t)
+ const description=c.care?'Houston home care includes companion care, personal care, Alzheimer’s &amp; dementia care, respite care, 24-hour care, transitional care, end-of-life support and veteran care.':c.desc+'. '+c.details
+ show('<div class="tools">'+btn('back','‹ Back to companies')+btn('jump','Go to filing ↓')+'</div><div class="profile"><h1>'+c.name+'</h1><p class="sub">'+description+'</p>'+(c.care?'<a href="tel:+13462072323">(346) 207-2323</a> · Office hours 10 AM to 6 PM':'')+'</div>'+
+ title('Today’s daily report')+'<div class="tools"><small>'+date+'</small>'+pill(c)+'</div><div class="notice" role="status">'+(saved?'Report filed. ':'')+(c.state==='red'?'No report yet. The example draft below is ready to edit.':c.state==='amber'?'Report in. Sam’s review requested.':'Report in. No review requested.')+'</div>'+
+ box('What happened today','<p>'+today+'</p>'+(c.reads?'':facts(events)))+box(c.reads?'Money in / numbers':'Money in, money out',c.reads?'<p>'+counts+'</p>':money)+box('What needs attention','<p>'+concern+'</p>'+(c.reads?'':facts(attention)))+box("What I'm doing about it",'<p>'+action+'</p>')+
+ title('CEO report — '+c.ceo)+(c.reads?'<div class="panel"><h3>Penny’s plan</h3><p class="plan">'+action+'</p></div>':'<h3>Profits</h3><p class="fine">Illustrative examples only. These figures are independent of the daily figures and week totals above.</p><div class="box">'+facts([[cash(v.at(-2)),'This is the example profit for the week.'],[cash(v.at(-1)),'This is the example month-to-date profit.']])+'</div><div class="panel"><h3>'+c.ceo+'’s improvement plan</h3><ol class="plan">'+plan.map(t=>'<li>'+t+'</li>').join('')+'</ol></div>')+
+ localAdvice(c)+'<section class="filing">'+head("File today's report")+'<p>Demo — filings stay in this session.</p><div class="panel"><details><summary>Review or edit example numbers</summary><div class="fields">'+c.labels.map((k,j)=>'<label>'+k+'<input type="number" step="any" value="'+v[j]+'"></label>').join('')+'</div></details>'+['What happened today?','What needs attention?','What are you doing about it?'].map((k,j)=>'<label>'+k+'<textarea maxlength="1600">'+safe(c.text[j])+'</textarea></label>').join('')+'<label class="check"><input type="checkbox" '+(c.state==='amber'?'checked':'')+'>Needs Sam\'s attention</label><p id="problem" role="alert"></p>'+btn('primary',"File today's report")+'</div></section>')
+ if(c.reads){
+ $('.demo').textContent='SAM MAC READS • CURRENT REPORT • DEMO WORKSPACE'
+ $('.filing summary').textContent='Review or edit numbers'
+ $('.filing .heading .tag').textContent='Session only'
+ }
+ reportAudio(saved,c.reads)
+ wireAdvice()
+ if(fromMichael)$('.back').textContent='‹ Back to Michael'
+ $('.back').onclick=fromMichael?michael:index;$('.jump').onclick=()=>$('.filing').scrollIntoView()
+ $('.primary').onclick=()=>{
+ if(!session?.ids.includes(i))return
+ let values=Array.from(main.querySelectorAll('input[type=number]'),x=>x.valueAsNumber),notes=Array.from(main.querySelectorAll('textarea'),x=>x.value.trim()),bad=values.findIndex((n,j)=>!Number.isFinite(n)||Math.abs(n)>99999999||(n<0&&j<values.length-2)||(!c.labels[j].includes('$')&&!c.labels[j].includes('ours')&&!Number.isInteger(n))||Math.abs(Math.round(n*100)-n*100)>.00001)
+ if(c.reads&&values.some(x=>x<0||!Number.isInteger(x)||values[0]>values[1])){$('#problem').textContent='Check the book and lesson counts. Finished books cannot exceed the total.';return}
+ if(bad>=0||c.care&&values[9]>values[8]){$('details').open=true;$('#problem').textContent=bad>=0?'Check the value for '+c.labels[bad]+'.':'Paid cannot exceed billed.';return}
+ if(notes.some(t=>!t)){$('#problem').textContent='Please complete all three prompts.';return}
+ if(filed(c)&&!c.reads)c.previous=month(c)
+ if(!filed(c)){let [h,m,s]=new Date().toLocaleTimeString('en-GB',{timeZone:'America/Chicago',hourCycle:'h23'}).split(':').map(Number);c.when=h*3600+m*60+s}
+ c.text=notes;c.v=values;c.state=$('.check input').checked?'amber':'green';company(i,true)
+ }
+}
+exit.onclick=gate;gate()
 
-  <!-- Setup wizard -->
-  <section id="screen-setup" class="card hidden">
-    <h1>Set up Sam's Vault</h1>
-    <p class="muted">TEST BUILD — test data only. No real password goes in this vault yet.</p>
-    <div id="setup-step-pass">
-      <h2>Step 1 — Your master passphrase</h2>
-      <p>Your master passphrase unlocks everything. It is a passphrase of <b>at least 4 random words (20+ characters)</b>, never reused anywhere else. There is <b>no forgot-password button, ever</b> — if you forget it, only your printed recovery key or Cherie's delayed access can bring the vault back.</p>
-      <label for="setup-pass">Master passphrase</label>
-      <input id="setup-pass" type="password" autocomplete="new-password" placeholder="e.g. correct horse battery staple … (your own 4+ random words)">
-      <div id="setup-strength" class="muted"></div>
-      <label for="setup-pass2">Repeat the passphrase</label>
-      <input id="setup-pass2" type="password" autocomplete="new-password">
-      <div class="row" style="margin-top:14px"><button id="btn-create-pass" class="primary">Create my vault key</button></div>
-      <p id="setup-msg" class="msg"></p>
-    </div>
-    <div id="setup-step-recovery" class="hidden">
-      <h2>Step 2 — Print your recovery key</h2>
-      <p><b>Recovery ships in version 1.</b> This is your 24-word printed recovery key. <b>Print it on paper and put it in a safe</b> (or seal it with Cherie). Never email it, never photograph it into a cloud album, never store it on this phone. If you forget your passphrase, this key is the only way back — and using it burns the old key and issues a new one.</p>
-      <div id="rec-words" class="words"></div>
-      <p class="muted">The vault accepts no real password until you prove you have this key.</p>
-      <h3>Prove it — type back 3 words</h3>
-      <div id="gate-words"></div>
-      <div class="row" style="margin-top:14px"><button id="btn-verify-words" class="primary">I have printed it — verify my 3 words</button></div>
-      <p id="setup-rec-msg" class="msg"></p>
-    </div>
-    <div id="setup-step-grant" class="hidden">
-      <h2>Step 3 — Cherie's emergency access</h2>
-      <p>Cherie gets <b>view-only</b> delayed access: if you are ever unavailable, she can request access, you are notified by email and in the app, and she can only read the vault after a <b>7-day (168-hour) wait</b> — and you can reject the request at any time during the wait. She can view and copy, never change. After any use, the vault key rotates.</p>
-      <p class="muted">This is a standing, time-delayed, notified back door. The mitigations are the 7-day wait, multi-channel notice, your reject power, view-only access, rotation after use, and the audit log.</p>
-      <p id="grant-status" class="muted">No grant yet.</p>
-      <div class="row"><button id="btn-create-grant" class="primary">Create Cherie's grant (TEST)</button>
-      <button id="btn-grant-accept" class="hidden">Cherie accepts (TEST)</button></div>
-      <p id="setup-grant-msg" class="msg"></p>
-      <div class="row"><button id="btn-finish-setup" class="gold hidden">Finish setup — open my vault</button></div>
-    </div>
-  </section>
-
-  <!-- Lock screen -->
-  <section id="screen-lock" class="card hidden">
-    <h1>Sam's Vault is locked</h1>
-    <p class="muted">Unlock on this device. Your passphrase never leaves this device.</p>
-    <label for="lock-pass">Master passphrase</label>
-    <input id="lock-pass" type="password" autocomplete="current-password" placeholder="Your master passphrase" style="font-size:19px">
-    <div class="row" style="margin-top:14px"><button id="btn-unlock" class="primary">Unlock</button></div>
-    <div class="row" style="margin-top:8px"><button id="btn-prf">Unlock with fingerprint / face</button></div>
-    <p id="lock-msg" class="msg"></p>
-    <p id="kdf-time" class="muted"></p>
-    <p><button id="btn-recover" class="link">I forgot my passphrase — recover with my printed recovery key</button></p>
-    <div class="phrase">Genuine-vault check: you are on the real Sam's Vault inside Michael. It <b>never</b> asks for your passphrase by email, chat, or phone, and there is no “forgot password” link. If anyone asks, it is not us.</div>
-  </section>
-
-  <!-- Unlocked vault -->
-  <section id="screen-vault" class="card hidden">
-    <div id="grant-banner" class="banner hidden"></div>
-    <div class="row" style="margin-top:4px"><button id="btn-reject-grant" class="danger hidden">Reject Cherie's request</button></div>
-    <h1>Your vault</h1>
-    <p class="muted">TEST DATA ONLY. The vault locks after 5 minutes idle, when the tab closes, or when the screen locks. Copied passwords clear from the clipboard after 30 seconds.</p>
-    <label for="item-search">Search (on this device, after unlock)</label>
-    <input id="item-search" type="text" placeholder="Search name, username, URL, notes…" autocomplete="off">
-    <div class="row" style="margin-top:12px">
-      <button id="btn-add-item" class="primary">+ Add item</button>
-      <button id="btn-settings">Settings</button>
-      <button id="btn-lock">Lock</button>
-    </div>
-    <p id="item-msg" class="msg"></p>
-    <div id="item-list"></div>
-    <div id="item-form" class="hidden" style="border-top:1px solid var(--line);margin-top:14px;padding-top:8px">
-      <h2 id="item-form-title">Add item (TEST DATA ONLY)</h2>
-      <label for="item-name">Name</label><input id="item-name" type="text" autocomplete="off" placeholder="e.g. TEST — Fake Bank">
-      <label for="item-user">Username</label><input id="item-user" type="text" autocomplete="off" placeholder="e.g. test-user@example.invalid">
-      <label for="item-pass">Password</label>
-      <div class="row"><input id="item-pass" type="text" autocomplete="off" style="flex:1"><button id="btn-gen-pass">Generate</button></div>
-      <label for="item-url">URL</label><input id="item-url" type="url" autocomplete="off" placeholder="https://example.invalid">
-      <label for="item-totp">TOTP secret (stored inside the encrypted blob)</label><input id="item-totp" type="text" autocomplete="off" placeholder="Optional — paste a TOTP secret">
-      <label for="item-notes">Notes</label><textarea id="item-notes" placeholder="Optional notes"></textarea>
-      <div class="row" style="margin-top:12px"><button id="btn-save-item" class="primary">Save (encrypted)</button><button id="btn-cancel-item">Cancel</button></div>
-    </div>
-    <div id="item-detail" class="hidden" style="border-top:1px solid var(--line);margin-top:14px;padding-top:8px">
-      <h2 id="detail-name"></h2>
-      <div class="kv">
-        <b>Username</b><span id="detail-user"></span>
-        <b>URL</b><span id="detail-url"></span>
-        <b>Notes</b><span id="detail-notes"></span>
-        <b>TOTP</b><span id="detail-totp"></span>
-      </div>
-      <label>Password</label>
-      <div class="row" id="detail-pass-wrap" data-shown="0"><input id="detail-pass" type="password" readonly style="flex:1"><button id="btn-detail-show">Show</button><button id="btn-copy-pass">Copy</button></div>
-      <p id="detail-msg" class="msg"></p>
-      <div class="row"><button id="btn-detail-edit">Edit</button><button id="btn-detail-del" class="danger">Delete</button><button id="btn-detail-close">Close</button></div>
-    </div>
-  </section>
-
-  <!-- Settings -->
-  <section id="screen-settings" class="card hidden">
-    <h1>Vault settings</h1>
-    <div class="row"><button id="btn-back-vault">&larr; Back to vault</button></div>
-    <h2>Locking</h2>
-    <p>The vault locks after <b>5 minutes idle</b> (configurable 1–15 minutes in the full app), when the tab closes, or when the screen locks. On lock, the master key, vault key and decrypted items are wiped from memory.</p>
-    <h2>Change master passphrase</h2>
-    <p class="muted">Changing it re-wraps only the protected vault key. The old passphrase stops working immediately.</p>
-    <label for="cp-old">Current passphrase</label><input id="cp-old" type="password" autocomplete="current-password">
-    <label for="cp-new">New passphrase (4+ random words, 20+ chars)</label><input id="cp-new" type="password" autocomplete="new-password">
-    <label for="cp-new2">Repeat new passphrase</label><input id="cp-new2" type="password" autocomplete="new-password">
-    <div class="row" style="margin-top:10px"><button id="btn-change-pass" class="primary">Change passphrase</button></div>
-    <p id="cp-msg" class="msg"></p>
-    <h2>Rotate vault key</h2>
-    <p class="muted">Generates a new vault key and re-wraps every item key. Offered here, and automatic after any emergency-access use.</p>
-    <div class="row"><button id="btn-rotate-vk">Rotate vault key</button></div>
-    <p id="rot-msg" class="msg"></p>
-    <h2>Fingerprint / face (WebAuthn PRF)</h2>
-    <p class="muted">Biometric unlock is a convenience on top of the passphrase. Set it up only after a passphrase unlock. It must be verified on Sam's actual phone (Galaxy S25 Ultra, Chrome/Android) before it is promised. If the passkey is deleted or the phone is replaced, the passphrase or recovery key is the only way back.</p>
-    <div class="row"><button id="btn-setup-prf">Set up fingerprint / face</button></div>
-    <p id="prf-msg" class="msg"></p>
-    <h2>Emergency access — Cherie (view-only, 168-hour wait)</h2>
-    <div id="grant-list"></div>
-    <div class="row">
-      <button id="btn-cherie-request">Cherie requests access (TEST)</button>
-      <button id="btn-approve-grant">Approve now</button>
-      <button id="btn-revoke-grant" class="danger">Revoke grant</button>
-    </div>
-    <p id="emg-msg" class="msg"></p>
-    <h2>Audit log (metadata only)</h2>
-    <p class="muted">The log never holds item names, usernames, URLs, or any decrypted value.</p>
-    <div id="audit-list"></div>
-  </section>
-
-  <!-- Recovery -->
-  <section id="screen-recover" class="card hidden">
-    <h1>Recover with your printed recovery key</h1>
-    <p>Enter all <b>24 words</b> of your printed recovery key, in order, separated by spaces. This unwraps the vault key, then you set a new passphrase. <b>The old recovery key is burned and a new one is issued</b> — print the new one.</p>
-    <label for="rec-key-input">24-word recovery key</label>
-    <textarea id="rec-key-input" placeholder="word word word … (24 words)" autocapitalize="off" spellcheck="false"></textarea>
-    <div class="row" style="margin-top:12px"><button id="btn-do-recover" class="primary">Recover my vault</button><button id="btn-recover-cancel">Cancel</button></div>
-    <p id="recover-msg" class="msg"></p>
-    <div id="recover-newpass" class="hidden">
-      <h2>Your NEW recovery key — print it now</h2>
-      <div id="rec-words2" class="words"></div>
-      <label for="rec-new-pass">New master passphrase (4+ random words, 20+ chars)</label><input id="rec-new-pass" type="password" autocomplete="new-password">
-      <label for="rec-new-pass2">Repeat new passphrase</label><input id="rec-new-pass2" type="password" autocomplete="new-password">
-      <div class="row" style="margin-top:10px"><button id="btn-recover-set-pass" class="primary">Set new passphrase</button></div>
-    </div>
-  </section>
-
-  <footer>Sam's Vault — zero-knowledge. No forgot-password button, ever. No support reset. TEST BUILD — test data only.</footer>
-</div>
-</body>
-</html>
+})()</script><script src="michael-nav.js" defer></script></body></html>

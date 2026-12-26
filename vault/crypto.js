@@ -24,8 +24,8 @@
   V.KDF={name:'argon2id',m:65536,t:3,p:4,version:19,hashLen:32,saltLen:16};
   V.newSalt=function(){return b64enc(rand(16));};
   V.lastKdfMs=null;
-  V.deriveMK=async function(pass,saltB64){
-    if(!window.hashwasm||!window.hashwasm.argon2id) throw new Error('Argon2 (hash-wasm) not loaded');
+  V.waitForArgon2=async function(ms){var e=Date.now()+(ms||15000);while(!window.hashwasm||!window.hashwasm.argon2id){if(Date.now()>e)throw new Error('Argon2 (hash-wasm) did not load. Check your connection and reload. The vault will not use a weaker KDF.');await new Promise(function(r){setTimeout(r,100);});}}; V.deriveMK=async function(pass,saltB64){
+    await V.waitForArgon2();
     var t0=performance.now();
     var out=await window.hashwasm.argon2id({password:pass,salt:b64dec(saltB64),parallelism:4,iterations:3,memorySize:65536,hashLength:32,outputType:'binary'});
     V.lastKdfMs=Math.round(performance.now()-t0);

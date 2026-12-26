@@ -1,6 +1,6 @@
 /* Sam's Vault — application logic. Zero-knowledge: encryption on this
  * device; only ciphertext is stored (IndexedDB in the exact design
- * section-5 shapes until the Supabase backend is wired). The master
+ * section-5 shapes with Supabase as the store of record when signed in). The master
  * passphrase, MK, KEK, VK and item keys live only in memory while
  * unlocked and are zeroed on lock. TEST DATA ONLY in this build.
  * No real credential goes in the vault.
@@ -24,9 +24,9 @@ function idb(){return new Promise(function(res,rej){var r=indexedDB.open(DB,1);
   if(!d.objectStoreNames.contains('vault_audit_log'))d.createObjectStore('vault_audit_log',{keyPath:'id'});};
  r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};});}
 function req(store,mode,fn){return new Promise(function(res,rej){idb().then(function(db){var t=db.transaction(store,mode);var s=t.objectStore(store);var q=fn(s);q.onsuccess=function(){res(q.result);};q.onerror=function(){rej(q.error);};t.onerror=function(){rej(t.error);};},rej);});}
-function put(store,rec){return req(store,'readwrite',function(s){return s.put(rec);});}
+function put(store,rec){return req(store,'readwrite',function(s){return s.put(rec);}).then(function(r){if(window.VaultSupabase&&VaultSupabase.mirror){VaultSupabase.mirror(store,rec).then(function(res){if(res&&res.skipped)S.remoteSkipped=res.reason;}).catch(function(e){S.remoteError=String(e&&e.message||e);});}return r;});}
 function get(store,key){return req(store,'readonly',function(s){return s.get(key);});}
-function all(store){return req(store,'readonly',function(s){return s.getAll();});}
+function all(store){return req(store,'readonly',function(s){return s.getAll();});} ; async function syncFromRemote(){var SB=window.VaultSupabase;if(!SB||!SB.available())return null;var rows=await SB.listVaultsForOwner();if(!rows||!rows.length)return [];var out=[];for(var i=0;i<rows.length;i++){var local=SB.fromVaultRow(rows[i]);out.push(local);await put('vaults',local);var items=await SB.listItems(rows[i].id);for(var j=0;j<items.length;j++)await put('vault_items',SB.fromItemRow(items[j],local.id));var grants=await SB.listGrants(rows[i].id);for(var k=0;k<grants.length;k++)await put('emergency_grants',SB.fromGrantRow(grants[k],local.id));}return out;} async function renderRemoteStatus(){var el=$('supabase-status');if(!el)return;var SB=window.VaultSupabase;if(!SB){el.textContent='Supabase: adapter not loaded — ciphertext stays on this device.';return;}if(!SB.available()){var probe=null;try{probe=await SB.probe();}catch(e){}el.textContent=probe&&probe.reachable?'Supabase: project sam-mac-vault is reachable, but there is no Supabase sign-in session — ciphertext stays on this device until Sam signs in with his Supabase account. Nothing is uploaded without that session.':'Supabase: project sam-mac-vault is unreachable from here — ciphertext stays on this device.';return;}el.textContent='Supabase: signed-in session found — vault rows sync to the sam-mac-vault project (ciphertext only).';if(S.remoteError)el.textContent+=' Last sync error: '+S.remoteError;}
 // ---------- Session (memory only; zeroed on lock) ----------
 var S={vault:null,vk:null,kek:null,unlocked:false,ownerId:null,idleMin:5,idleTimer:null,failed:0,lockoutUntil:0,recWords:null,recEntropy:null,gateRec:false,gateGrant:false,gatePos:[],cherie:null,items:[],currentItem:null,editingId:null,prf:null};
 // ---------- Demo gate (fail closed) ----------
@@ -77,7 +77,7 @@ async function setupPassphrase(){
   if(p!==p2){setMsg('setup-msg','The two passphrases do not match.',true);return;}
   if(p.length<20||s.words<4){setMsg('setup-msg','Use a passphrase of at least 4 random words (20+ characters).',true);return;}
   if(s.weak){setMsg('setup-msg','That passphrase is too common or too weak. Choose 4+ random words.',true);return;}
-  setMsg('setup-msg','Creating your vault key — Argon2id is running (this takes a moment)…');
+  if(!window.hashwasm||!window.hashwasm.argon2id)setMsg('setup-msg','Loading the secure library…');else setMsg('setup-msg','Creating your vault key — Argon2id is running (this takes a moment)…');
   try{
     var salt=C.newSalt();
     var mk=await C.deriveMK(p,salt);
@@ -160,7 +160,7 @@ async function unlock(){
   if(!p){setMsg('lock-msg','Enter your master passphrase.',true);return;}
   if(Date.now()<S.lockoutUntil){var s=Math.ceil((S.lockoutUntil-Date.now())/1000);setMsg('lock-msg','Locked out after 5 wrong attempts. Try again in '+Math.ceil(s/60)+' minute(s).',true);return;}
   if(!S.vault){setMsg('lock-msg','No vault exists yet. Set one up first.',true);return;}
-  setMsg('lock-msg','Unlocking — Argon2id is running…');
+  if(!window.hashwasm||!window.hashwasm.argon2id)setMsg('lock-msg','Loading the secure library…');else setMsg('lock-msg','Unlocking — Argon2id is running…');
   try{
     var mk=await C.deriveMK(p,S.vault.kdf_salt);
     var parts=await C.splitMK(mk);
@@ -190,7 +190,7 @@ function lock(){
   S.vk=null;S.kek=null;S.unlocked=false;S.items=[];S.currentItem=null;S.editingId=null;
   if(S.idleTimer){clearTimeout(S.idleTimer);S.idleTimer=null;}
   show('screen-lock');hide('screen-vault');hide('screen-settings');hide('screen-recover');
-  var k=$('kdf-time');if(k)k.textContent='';
+  var k=$('kdf-time');if(k)k.textContent='';var vt=$('vault-kdf-time');if(vt)vt.textContent='';
 }
 function armIdle(){
   if(S.idleTimer)clearTimeout(S.idleTimer);
@@ -204,7 +204,7 @@ async function enterVault(){
   hide('screen-lock');hide('screen-setup');hide('screen-recover');show('screen-vault');
   armIdle();
   var k=$('kdf-time');
-  if(k&&C.lastKdfMs!=null)k.textContent='Unlock KDF: '+C.lastKdfMs+' ms (Argon2id m=65536, t=3, p=4).';
+  if(k&&C.lastKdfMs!=null)k.textContent='Unlock KDF: '+C.lastKdfMs+' ms (Argon2id m=65536, t=3, p=4).';var vt=$('vault-kdf-time');if(vt&&C.lastKdfMs!=null)vt.textContent='Unlock KDF: '+C.lastKdfMs+' ms (Argon2id m=65536, t=3, p=4).';
   await loadItems();
   await refreshGrantBanner();
 }
@@ -562,7 +562,7 @@ async function init(){
     show('gate-demo');
     return;
   }
-  var vaults=await all('vaults');
+  var vaults=await all('vaults');if(window.VaultSupabase){try{var synced=await syncFromRemote();if(synced&&synced.length)vaults=synced;}catch(e){S.remoteError=String(e&&e.message||e);}}
   if(vaults.length){S.vault=vaults[0];showScreen('screen-lock');}
   else{showScreen('screen-setup');show('setup-step-pass');}
   var prfBtn=$('btn-prf');
@@ -576,7 +576,7 @@ async function init(){
   on('btn-unlock',unlock);
   on('btn-prf',prfUnlock);
   on('btn-lock',lock);
-  on('btn-settings',function(){show('screen-settings');hide('screen-vault');renderAudit();refreshGrantBanner();});
+  on('btn-settings',function(){show('screen-settings');hide('screen-vault');renderAudit();refreshGrantBanner();renderRemoteStatus();});
   on('btn-back-vault',function(){hide('screen-settings');show('screen-vault');});
   on('btn-change-pass',changePassphrase);
   on('btn-rotate-vk',rotateVK);
